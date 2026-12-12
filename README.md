@@ -92,7 +92,8 @@ adds them, and `mirror.py` re-applies it after every refresh:
   links on the blog pages point at it.
 - **Donate**: set `donate_url` in `tools/site.json` to send every Donate link
   and button to that address. While it is empty they still go to the
-  Squarespace checkout.
+  Squarespace checkout. The replacement will be a Givebutter page;
+  the Givebutter account was still being verified on 2026-12-12.
 - **Analytics**: Squarespace's page-view calls (`/api/census/...`) are
   answered in the page so they no longer fail. No analytics are collected;
   add your own snippet if wanted.
