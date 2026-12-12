@@ -1864,13 +1864,18 @@
   .cw-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; }
   .cw h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.2; margin-bottom: 1rem; }
   .cw-cols p, .cw-cta p { font-size: 1.1rem; line-height: 1.7; margin: 0 0 1rem; }
+  .cw-person { display: grid; grid-template-columns: minmax(0, 340px) 1fr; gap: 3.5rem; align-items: center; }
+  .cw-person img { display: block; width: 100%; height: auto; border-radius: 6px; }
+  .cw-person p { font-size: 1.1rem; line-height: 1.7; margin: 0 0 1rem; }
+  .cw-band--flush { padding-top: 0; }
   .cw-cta { text-align: center; }
   .cw-cta p { max-width: 34em; margin: 0 auto 2rem; }
   .cw-cta a:not(.cw-btn) { color: inherit; }
   @media (max-width: 767px) {
     .cw-band { padding: 16vw 6vw 12vw; }
     .cw-band--dark { padding-top: calc(var(--header-height, 90px) + 10vw); }
-    .cw-stats, .cw-cols { grid-template-columns: 1fr; gap: 2rem; }
+    .cw-stats, .cw-cols, .cw-person { grid-template-columns: 1fr; gap: 2rem; }
+    .cw-person img { max-width: 340px; }
   }
 </style>
 
@@ -1906,6 +1911,18 @@
         <h2>What your gift does</h2>
         <p>The $50,000 we are raising funds the founding of the clinic. /bild/ is a 501(c)3.</p>
         <p>Giving through a donor-advised fund? <a href="../daf/">Start with our DAF page</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cw-band cw-band--flush">
+    <div class="cw-inner cw-person">
+      <img src="../assets/img/mercy-clinic-nurse-practitioner.jpg" width="880" height="1100" loading="lazy"
+           alt="Mercy, the nurse practitioner who will run the clinic">
+      <div>
+        <p class="cw-eyebrow">Who will run the clinic</p>
+        <h2>Meet Mercy</h2>
+        <p>Mercy is the nurse practitioner who will run the clinic in Bungoma County.</p>
       </div>
     </div>
   </section>
