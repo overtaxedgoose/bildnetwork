@@ -463,6 +463,10 @@ class Mirror:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import embed_forms
         log(f"Embedded Google Forms in {embed_forms.run(self.out)} page(s).")
+        # Re-add what Squarespace does not have: the Current Work page and
+        # its nav link, the static RSS feed and the donate link.
+        import site_extras
+        log(f"Applied site extras to {site_extras.run(self.out)} page(s).")
 
 
 def main():

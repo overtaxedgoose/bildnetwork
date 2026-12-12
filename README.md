@@ -25,6 +25,9 @@ at runtime.
 | `assets/img/`, `assets/fonts/` | Images (each size the pages reference) and web fonts |
 | `tools/mirror.py` | Re-captures the site from Squarespace |
 | `tools/embed_forms.py`, `tools/forms.json` | Swap the Squarespace form blocks for Google Forms |
+| `current-work/` | The Current Work page, built from `tools/current-work.html` |
+| `thenetwork/feed.xml` | The blog's RSS feed, built from the posts |
+| `tools/site_extras.py`, `tools/site.json` | Build the Current Work page, its nav link, the RSS feed and the donate link |
 
 All links and asset references are relative, so the site works from the
 root of a domain, from a sub-path such as `username.github.io/bildnetwork/`,
@@ -76,6 +79,30 @@ the form's length, and run:
 python -I -P tools/embed_forms.py .
 ```
 
+## Current Work page, RSS and donate link
+
+These parts of the site do not exist on Squarespace. `tools/site_extras.py`
+adds them, and `mirror.py` re-applies it after every refresh:
+
+- **Current Work** (`/current-work/`): the page body is
+  `tools/current-work.html`; the script wraps it in the Events page's header
+  and footer and adds a "Current Work" link after "Home" in every menu. The
+  nav label, page title and description are in `tools/site.json`.
+- **RSS**: `thenetwork/feed.xml` is written from the blog posts, and the RSS
+  links on the blog pages point at it.
+- **Donate**: set `donate_url` in `tools/site.json` to send every Donate link
+  and button to that address. While it is empty they still go to the
+  Squarespace checkout.
+- **Analytics**: Squarespace's page-view calls (`/api/census/...`) are
+  answered in the page so they no longer fail. No analytics are collected;
+  add your own snippet if wanted.
+
+After editing `tools/current-work.html` or `tools/site.json`, run:
+
+```bash
+python -I -P tools/site_extras.py .
+```
+
 ## Refresh the copy from Squarespace
 
 While the Squarespace site still exists, re-run the mirror to pick up any
@@ -88,31 +115,62 @@ python -I -P tools/mirror.py .
 ```
 
 It re-crawls the sitemap and every internal link, downloads all assets again,
-rewrites the pages and re-applies the Google Forms. Commit the result.
+rewrites the pages and re-applies the Google Forms and the site extras.
+Commit the result.
 
 ## Domain and DNS
 
-The domain is registered at Namecheap. `bildnetwork.org` points at GitHub
-Pages and HTTPS is enforced. Two DNS records are still worth tidying up:
+`bildnetwork.org` is registered at Namecheap. The apex points at GitHub
+Pages with all four `A` records and HTTPS is enforced. `bild.network` is
+registered at namerider.com and uses RedirHub's nameservers
+(`ns1`/`ns2.dns-redirect.com`) to redirect to `https://www.bildnetwork.org`.
 
-- The apex has one `A` record (`185.199.110.153`). GitHub recommends all four:
-  `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`.
-- `www` is still a `CNAME` to Squarespace (`ext-cust.squarespace.com`), which
-  redirects to `bildnetwork.org` for now but will break when the Squarespace
-  site is cancelled. Change it to a `CNAME` to `overtaxedgoose.github.io`.
+Still to do (checked 2026-12-12):
+
+- `www.bildnetwork.org` is still a `CNAME` to Squarespace
+  (`ext-cust.squarespace.com`), which redirects to `bildnetwork.org` for now
+  but will break when the Squarespace site is cancelled. Change it to a
+  `CNAME` to `overtaxedgoose.github.io`. The `bild.network` redirect goes
+  through `www`, so it depends on this too.
+
+## Email
 
 Email for `@bildnetwork.org` is handled by Namecheap's free email forwarding
 (the `eforward*.registrar-servers.com` MX records). Forwarders, including a
 catch-all, are managed in the Namecheap dashboard under Domain List > Manage >
-Redirect Email.
+Redirect Email. `bild.network` has no mail records.
+
+The plan is to add both domains to the jajehgroup.com Google Workspace as
+user alias domains, so every Workspace user and group also receives (and can
+send as) the same name `@bildnetwork.org` and `@bild.network`:
+
+1. Google Admin > Account > Domains > Manage domains > Add a domain, type
+   "User alias domain", once for each domain. Google gives a verification
+   `TXT` record for each.
+2. Add each `TXT` record at that domain's DNS and verify in Admin.
+3. Only after a domain is verified, point its mail at Google: `MX` `@` to
+   `smtp.google.com` priority 1 (replacing the Namecheap forwarding on
+   `bildnetwork.org`), and `TXT` `@` `v=spf1 include:_spf.google.com ~all`
+   (replacing the forwarding SPF record).
+4. Admin > Apps > Google Workspace > Gmail > Authenticate email: generate a
+   DKIM key per domain, add the `google._domainkey` `TXT` record, start
+   authentication. Add a `_dmarc` `TXT` record, starting with
+   `v=DMARC1; p=none`.
+5. Any Namecheap forwarder whose name is not a Workspace user, alias or
+   group stops working at step 3; add those names as aliases or groups in
+   Workspace first.
+
+`bild.network` cannot take `MX` or `TXT` records while it is on RedirHub's
+nameservers unless they are added in a RedirHub account. Otherwise switch
+its nameservers at namerider.com to a DNS host that can hold the mail
+records, and recreate the web redirect there.
 
 ## What still depends on Squarespace
 
 - **Donate** links go to the Squarespace checkout at
   `salmon-blenny-h4hy.squarespace.com` and only work while that Squarespace
-  site exists.
-- **RSS** links (`/thenetwork?format=rss`) still point at the Squarespace feed.
+  site exists, until `donate_url` is set in `tools/site.json`. The DAF page's
+  "Donate Today" button is a Squarespace donation block and is switched to a
+  plain link at the same time.
 - **Cart, search and account** pages (`/cart`, `/search`, `/account`) are not
   included; the site does not use them.
-- **Analytics** calls to `/api/census/...` fail silently. Add your own
-  analytics snippet if wanted.
