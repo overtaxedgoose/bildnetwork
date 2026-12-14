@@ -13,7 +13,8 @@ It does five things, all driven by tools/site.json:
   3. Writes thenetwork/feed.xml from the blog posts and points the RSS links
      at it instead of at Squarespace's ?format=rss feed.
   4. If "donate_url" is set, points every Donate link and button at it
-     instead of at the Squarespace checkout.
+     instead of at the Squarespace checkout. The Current Work page's own
+     buttons use "current_work.donate_url" when that is set.
   5. Silences Squarespace's analytics calls (/api/census/...), which have
      no server to answer them here.
 
@@ -251,8 +252,9 @@ def run(site_dir):
     donate = cfg.get("donate_url", "").strip()
     cw = cfg["current_work"]
 
-    # With no replacement set, the new page uses the same link as the others.
-    fallback = donate
+    # The Current Work page gives to its own campaign when one is set; with
+    # nothing set at all it uses the same link as the other pages.
+    fallback = cw.get("donate_url", "").strip() or donate
     if not fallback:
         m = SQSP_DONATE_RE.search(read(os.path.join(site_dir, "index.html")))
         fallback = m.group(0) if m else "../" + SHELL_PAGE + "/"
