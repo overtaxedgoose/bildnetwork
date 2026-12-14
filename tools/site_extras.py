@@ -23,7 +23,9 @@ It does these things, all driven by tools/site.json:
      same hero on the Current Work and Donate pages.
   7. Gives the other pages whose header sits on a white section a blue header bar:
      the logo is white, so on those pages it could not be seen.
-  8. Silences Squarespace's analytics calls (/api/census/...), which have
+  8. Replaces each page listed under "moved_pages" with a redirect to its
+     new address, and points every link to it there.
+  9. Silences Squarespace's analytics calls (/api/census/...), which have
      no server to answer them here.
 
 Safe to run repeatedly, and mirror.py runs it automatically after
@@ -356,6 +358,17 @@ def donate_button(m, url):
     return f'<a class="{cls}" href="{html.escape(url)}">{m.group(2)}</a>'
 
 
+def moved_stub(url):
+    """A page that sends visitors on to `url` (config "moved_pages")."""
+    u = html.escape(url)
+    return ('<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+            '<title>This page has moved</title>\n'
+            f'<link rel="canonical" href="{u}">\n'
+            f'<meta http-equiv="refresh" content="0; url={u}">\n'
+            '<meta name="robots" content="noindex">\n</head>\n<body>\n'
+            f'<p>This page has moved to <a href="{u}">{u}</a>.</p>\n</body>\n</html>\n')
+
+
 def run(site_dir):
     """Apply everything to site_dir; return the number of pages changed."""
     with open(os.path.join(HERE, "site.json"), encoding="utf-8") as f:
@@ -386,9 +399,22 @@ def run(site_dir):
     posts = build_feed(site_dir)
     print(f"  thenetwork/feed.xml: {posts} post(s)", flush=True)
 
+    moved = cfg.get("moved_pages", {})
+    moved_res = [(re.compile(r'href="(?:\.\./)*' + re.escape(d) + r'/?"'), f'href="{html.escape(u)}"')
+                 for d, u in moved.items()]
     for full, rel in pages(site_dir):
         text = read(full)
+        if rel.split("/")[0] in moved:
+            # This page now lives on another site: leave a redirect behind.
+            stub = moved_stub(moved[rel.split("/")[0]])
+            if text != stub:
+                write(full, stub)
+                changed += 1
+                print(f"  {rel}: now redirects to {moved[rel.split('/')[0]]}", flush=True)
+            continue
         new, nav = add_nav(text, rel, label)
+        for pattern, href in moved_res:
+            new = pattern.sub(href, new)
         feed_href = f'href="{root_prefix(rel)}thenetwork/feed.xml"'
         new, rss = RSS_HREF_RE.subn(feed_href, new)
         if 'data-site-extras="census"' not in new:

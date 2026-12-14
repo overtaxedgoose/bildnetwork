@@ -104,6 +104,10 @@ adds them, and `mirror.py` re-applies it after every refresh:
   Squarespace page sections (by `data-section-id`) to cut from the copy. The
   home page's Partnerships section is removed this way; the partnerships are
   on the Current Work page instead.
+- **Podcast**: the BusinessCake page moved to its own site,
+  <https://businesscakepod.com> (repo `overtaxedgoose/businesscakepod.com`).
+  `moved_pages` in `tools/site.json` turns `businesscake-podcast/` into a
+  redirect and points the Podcast menu links at the new site.
 - **Page tops**: Current Work, Donate and DAF open with the same hero as
   the home page (blueprint grid, centred title, curved lower edge). Pages
   made from `tools/*.html` use `<section class="sx-hero">`; a Squarespace
