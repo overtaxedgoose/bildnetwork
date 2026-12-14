@@ -5,96 +5,101 @@
       python -I -P tools/site_extras.py .
 -->
 <style>
-  .cw { font-family: var(--body-font-font-family, "Roboto"), sans-serif; color: #1c1c1c; }
-  .cw h1, .cw h2, .cw h3 { font-family: var(--heading-font-font-family, "Roboto Slab"), serif; margin: 0; }
-  .cw-band { padding: 12vw 6vw 7vw; }
-  .cw-band--dark { background: hsl(212.93, 56.94%, 28.24%); color: #fff; padding-top: calc(var(--header-height, 110px) + 5vw); }
-  .cw-band--tint { background: hsl(215.29, 26.15%, 93%); }
-  .cw-inner { max-width: 1040px; margin: 0 auto; }
-  .cw-eyebrow { font-size: 0.85rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.8; margin: 0 0 1.2rem; }
-  .cw-band--dark h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: 1.12; max-width: 17em; color: #fff; }
-  .cw-lede { font-size: clamp(1.1rem, 1.6vw, 1.35rem); line-height: 1.6; max-width: 38em; margin: 1.6rem 0 2.2rem; }
-  .cw-btn { display: inline-block; padding: 1.1em 2.2em; background: #fff; color: hsl(212.93, 56.94%, 28.24%);
-            font-weight: 700; text-decoration: none; border-radius: 4px; letter-spacing: 0.02em; }
-  .cw-btn:hover, .cw-btn:focus { opacity: 0.88; }
-  .cw-btn--solid { background: hsl(214.53, 54.64%, 38.04%); color: #fff; }
-  .cw-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin: 0; padding: 0; list-style: none; }
-  .cw-stats li { border-top: 4px solid hsl(214.53, 54.64%, 38.04%); padding-top: 1.2rem; }
+  .cw { font-family: var(--body-font-font-family, "Roboto"), sans-serif; color: #1c1c1c; font-size: 1rem; line-height: 1.6; }
+  .cw h1, .cw h2, .cw h3 { font-family: var(--heading-font-font-family, "Roboto Slab"), serif; margin: 0; line-height: 1.2; }
+  .cw p { margin: 0 0 0.7rem; }
+  .cw a:not(.cw-btn) { color: hsl(214.53, 54.64%, 38.04%); }
+  .cw-inner { max-width: 960px; margin: 0 auto; padding: 0 6vw; }
+  .cw-top { background: hsl(212.93, 56.94%, 28.24%); color: #fff;
+            padding: calc(var(--header-height, 110px) + 1.5rem) 0 1.75rem; }
+  .cw-top h1 { font-size: clamp(1.7rem, 3.2vw, 2.3rem); color: #fff; }
+  .cw-top p { margin: 0.4rem 0 0; opacity: 0.9; }
+  .cw-main { padding: 2.25rem 0 3rem; }
+  .cw-tag { display: inline-block; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+            font-weight: 700; padding: 0.15em 0.6em; border-radius: 3px; vertical-align: middle;
+            background: hsl(215.29, 26.15%, 90%); color: hsl(212.93, 56.94%, 28.24%); }
+  .cw-tag--now { background: hsl(214.53, 54.64%, 38.04%); color: #fff; }
+  .cw-clinic { display: grid; grid-template-columns: 190px 1fr; gap: 1.75rem; align-items: start;
+               border: 1px solid hsl(215.29, 26.15%, 85%); border-radius: 8px; padding: 1.5rem; }
+  .cw-clinic figure { margin: 0; }
+  .cw-clinic img { display: block; width: 100%; height: auto; border-radius: 6px; }
+  .cw-clinic figcaption { font-size: 0.82rem; line-height: 1.4; margin-top: 0.5rem; color: #555; }
+  .cw-clinic h2 { font-size: clamp(1.3rem, 2.2vw, 1.6rem); margin: 0.5rem 0 0.6rem; }
+  .cw-stats { display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; margin: 1rem 0 1.1rem; padding: 0; list-style: none; }
+  .cw-stats li { font-size: 0.85rem; line-height: 1.35; max-width: 13em; }
   .cw-num { display: block; font-family: var(--heading-font-font-family, "Roboto Slab"), serif;
-            font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1; color: hsl(212.93, 56.94%, 28.24%); }
-  .cw-stats p { margin: 0.8rem 0 0; font-size: 1.05rem; line-height: 1.5; }
-  .cw-band--plain { padding-top: 7vw; }
-  .cw-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; }
-  .cw h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.2; margin-bottom: 1rem; }
-  .cw-cols p, .cw-cta p { font-size: 1.1rem; line-height: 1.7; margin: 0 0 1rem; }
-  .cw-person { display: grid; grid-template-columns: minmax(0, 340px) 1fr; gap: 3.5rem; align-items: center; }
-  .cw-person img { display: block; width: 100%; height: auto; border-radius: 6px; }
-  .cw-person p { font-size: 1.1rem; line-height: 1.7; margin: 0 0 1rem; }
-  .cw-band--flush { padding-top: 0; }
-  .cw-cta { text-align: center; }
-  .cw-cta p { max-width: 34em; margin: 0 auto 2rem; }
-  .cw-cta a:not(.cw-btn) { color: inherit; }
+            font-size: 1.6rem; line-height: 1.1; color: hsl(212.93, 56.94%, 28.24%); }
+  .cw-btn { display: inline-block; padding: 0.7em 1.5em; background: hsl(214.53, 54.64%, 38.04%); color: #fff;
+            font-weight: 700; text-decoration: none; border-radius: 4px; }
+  .cw-btn:hover, .cw-btn:focus { opacity: 0.88; }
+  .cw-more { margin-left: 1rem; font-size: 0.95rem; }
+  .cw .cw-sub { font-size: 1.25rem; margin: 2.25rem 0 0.9rem; }
+  .cw-projects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
+  .cw-projects li { border-top: 3px solid hsl(214.53, 54.64%, 38.04%); padding-top: 0.8rem; font-size: 0.95rem; }
+  .cw-projects h3 { font-size: 1.08rem; margin: 0.45rem 0 0.4rem; }
+  .cw-projects p { margin: 0 0 0.4rem; }
   @media (max-width: 767px) {
-    .cw-band { padding: 16vw 6vw 12vw; }
-    .cw-band--dark { padding-top: calc(var(--header-height, 90px) + 10vw); }
-    .cw-stats, .cw-cols, .cw-person { grid-template-columns: 1fr; gap: 2rem; }
-    .cw-person img { max-width: 340px; }
+    .cw-top { padding-top: calc(var(--header-height, 90px) + 1rem); }
+    .cw-clinic { grid-template-columns: 1fr; gap: 1.1rem; padding: 1.1rem; }
+    .cw-clinic figure { display: grid; grid-template-columns: 96px 1fr; gap: 0.9rem; align-items: center; }
+    .cw-clinic figcaption { margin: 0; }
+    .cw-projects { grid-template-columns: 1fr; }
+    .cw-more { display: block; margin: 0.8rem 0 0; }
   }
 </style>
 
 <div class="cw">
 
-  <section class="cw-band cw-band--dark" data-section-theme="black">
+  <section class="cw-top" data-section-theme="black">
     <div class="cw-inner">
-      <p class="cw-eyebrow">Current work</p>
-      <h1>A medical clinic for mothers and babies in Bungoma County, Kenya</h1>
-      <p class="cw-lede">We are raising $50,000 to found a clinic that makes labor and delivery safer, so that more mothers and more newborns come home.</p>
-      <a class="cw-btn" href="{{DONATE_URL}}">Give to the clinic</a>
+      <h1>Current Work</h1>
+      <p>What /bild/ is raising for, building and partnering on now.</p>
     </div>
   </section>
 
-  <section class="cw-band cw-band--tint">
+  <section class="cw-main">
     <div class="cw-inner">
-      <ul class="cw-stats">
-        <li><span class="cw-num">$50,000</span><p>to found the clinic in Bungoma County</p></li>
-        <li><span class="cw-num">30%</span><p>maternal mortality rate during labor and delivery today</p></li>
-        <li><span class="cw-num">50%</span><p>infant mortality rate during labor and delivery today</p></li>
+
+      <div class="cw-clinic">
+        <figure>
+          <img src="{{ROOT}}assets/img/mercy-clinic-nurse-practitioner.jpg" width="880" height="1100"
+               alt="Mercy, the nurse practitioner who will run the clinic">
+          <figcaption>Mercy, the nurse practitioner who will run the clinic</figcaption>
+        </figure>
+        <div>
+          <span class="cw-tag cw-tag--now">Raising funds</span>
+          <h2>A medical clinic in Bungoma County, Kenya</h2>
+          <p>We are raising $50,000 to found a clinic that makes labor and delivery safer for mothers and their babies. We are aiming to bring today's mortality rates down significantly.</p>
+          <ul class="cw-stats">
+            <li><span class="cw-num">$50,000</span>to found the clinic</li>
+            <li><span class="cw-num">30%</span>maternal mortality rate during labor and delivery today</li>
+            <li><span class="cw-num">50%</span>infant mortality rate during labor and delivery today</li>
+          </ul>
+          <a class="cw-btn" href="{{DONATE_URL}}">Give to the clinic</a>
+          <span class="cw-more">Giving through a donor-advised fund? <a href="{{ROOT}}daf/">Start here</a>.</span>
+        </div>
+      </div>
+
+      <h2 class="cw-sub">Partnerships</h2>
+      <ul class="cw-projects">
+        <li>
+          <span class="cw-tag">Active</span>
+          <h3>Homestead at Hog Mountain</h3>
+          <p>Since 2024, /bild/ has been an active partner and investor in the development of this human-centered community.</p>
+          <p><a href="https://www.homesteadhogmt.com/" target="_blank" rel="noopener">homesteadhogmt.com</a></p>
+        </li>
+        <li>
+          <span class="cw-tag">Planning</span>
+          <h3>Downtown Buford</h3>
+          <p>/bild/ is forming the team and raising funds for the development of targeted areas and buildings in downtown Buford.</p>
+        </li>
+        <li>
+          <span class="cw-tag">Past</span>
+          <h3>Morgan Oliver School</h3>
+          <p>In 2023, /bild/ partnered with the founder of the Morgan Oliver School. /bild/ played a timely role, providing the capability to receive funds needed for its launch.</p>
+        </li>
       </ul>
-    </div>
-  </section>
 
-  <section class="cw-band cw-band--plain">
-    <div class="cw-inner cw-cols">
-      <div>
-        <h2>Why a clinic</h2>
-        <p>Labor and delivery are when mothers and their babies are most at risk, and when skilled care close to home makes the greatest difference.</p>
-        <p>A clinic in Bungoma County puts that care within reach. Today the maternal mortality rate during labor and delivery is 30% and the infant mortality rate is 50%. We are aiming to bring both down significantly.</p>
-      </div>
-      <div>
-        <h2>What your gift does</h2>
-        <p>The $50,000 we are raising funds the founding of the clinic. /bild/ is a 501(c)3.</p>
-        <p>Giving through a donor-advised fund? <a href="{{ROOT}}daf/">Start with our DAF page</a>.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="cw-band cw-band--flush">
-    <div class="cw-inner cw-person">
-      <img src="{{ROOT}}assets/img/mercy-clinic-nurse-practitioner.jpg" width="880" height="1100" loading="lazy"
-           alt="Mercy, the nurse practitioner who will run the clinic">
-      <div>
-        <p class="cw-eyebrow">Who will run the clinic</p>
-        <h2>Meet Mercy</h2>
-        <p>Mercy is the nurse practitioner who will run the clinic in Bungoma County.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="cw-band cw-band--tint cw-cta">
-    <div class="cw-inner">
-      <h2>Help us open the doors</h2>
-      <p>Give today, or <a href="{{ROOT}}connect-with-bild/">get in touch</a> to talk about the project.</p>
-      <a class="cw-btn cw-btn--solid" href="{{DONATE_URL}}">Donate</a>
     </div>
   </section>
 
