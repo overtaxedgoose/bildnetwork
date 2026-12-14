@@ -16,7 +16,9 @@ It does these things, all driven by tools/site.json:
      embedded, and points every Donate link and button at "donate_url"
      instead of at the Squarespace checkout. The Current Work page's own
      buttons use "current_work.donate_url" when that is set.
-  5. Silences Squarespace's analytics calls (/api/census/...), which have
+  5. Removes the Squarespace page sections listed in "remove_sections"
+     (by data-section-id), for content that now lives on another page.
+  6. Silences Squarespace's analytics calls (/api/census/...), which have
      no server to answer them here.
 
 Safe to run repeatedly, and mirror.py runs it automatically after
@@ -102,6 +104,24 @@ def deactivate(item):
     """Strip the 'this is the current page' markers from a nav item."""
     item = re.sub(r'\s+header-(?:menu-)?nav-item--active', "", item)
     return re.sub(r'\s*aria-current="page"', "", item)
+
+
+def remove_sections(text, ids):
+    """Cut out each <section data-test="page-section"> whose id is in `ids`."""
+    count = 0
+    for sid in ids:
+        at = text.find(f'data-section-id="{sid}"')
+        if at < 0:
+            continue
+        start = text.rfind("<section", 0, at)
+        depth = 0
+        for m in re.finditer(r"<section\b|</section>", text[start:]):
+            depth += 1 if m.group(0)[1] != "/" else -1
+            if depth == 0:
+                text = text[:start] + text[start + m.end():]
+                count += 1
+                break
+    return text, count
 
 
 # --------------------------------------------------------------- navigation
@@ -297,6 +317,7 @@ def run(site_dir):
         new, rss = RSS_HREF_RE.subn(feed_href, new)
         if 'data-site-extras="census"' not in new:
             new = HEAD_RE.sub(lambda m: m.group(0) + CENSUS_STUB, new, count=1)
+        new, cut = remove_sections(new, cfg.get("remove_sections", {}))
         links = buttons = 0
         if donate:
             href = donate_href(rel)
@@ -307,7 +328,7 @@ def run(site_dir):
             if rel.split("/")[0] not in built:
                 changed += 1
             print(f"  {rel}: {nav} nav link(s), {rss} RSS link(s), "
-                  f"{links + buttons} donate link(s)", flush=True)
+                  f"{links + buttons} donate link(s), {cut} section(s) removed", flush=True)
     return changed
 
 

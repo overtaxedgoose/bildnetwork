@@ -15,5 +15,8 @@
     "donate_url": "https://givebutter.com/support-local-community-programs-and-services-cwkqk5",
     "campaign": "CWKQK5",
     "description": "What /bild/ is working on now: raising $50,000 to found a medical clinic in Bungoma County, Kenya, plus partnerships at Homestead at Hog Mountain and in downtown Buford."
+  },
+  "remove_sections": {
+    "6ada62899a86287b06bf9fe8": "Home page: Partnerships, now on /current-work/"
   }
 }

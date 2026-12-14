@@ -1842,46 +1842,49 @@
       <main id="page" class="container" role="main">
 <article class="page-regions" id="page-regions">
 <style>
-  .cw { font-family: var(--body-font-font-family, "Roboto"), sans-serif; color: #1c1c1c; font-size: 1rem; line-height: 1.6; }
+  .cw { font-family: var(--body-font-font-family, "Roboto"), sans-serif; color: #1c1c1c;
+        font-size: clamp(17px, 1.3vw, 19px); line-height: 1.6; }
   .cw h1, .cw h2, .cw h3 { font-family: var(--heading-font-font-family, "Roboto Slab"), serif; margin: 0; line-height: 1.2; }
-  .cw p { margin: 0 0 0.7rem; }
+  .cw p { margin: 0 0 0.8em; font-size: inherit; }
   .cw a:not(.cw-btn) { color: hsl(214.53, 54.64%, 38.04%); }
-  .cw-inner { max-width: 960px; margin: 0 auto; padding: 0 6vw; }
+  .cw-inner { max-width: 1080px; margin: 0 auto; padding: 0 6vw; }
   .cw-top { background: hsl(212.93, 56.94%, 28.24%); color: #fff;
-            padding: calc(var(--header-height, 110px) + 1.5rem) 0 1.75rem; }
-  .cw-top h1 { font-size: clamp(1.7rem, 3.2vw, 2.3rem); color: #fff; }
-  .cw-top p { margin: 0.4rem 0 0; opacity: 0.9; }
-  .cw-main { padding: 2.25rem 0 3rem; }
-  .cw-tag { display: inline-block; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
-            font-weight: 700; padding: 0.15em 0.6em; border-radius: 3px; vertical-align: middle;
-            background: hsl(215.29, 26.15%, 90%); color: hsl(212.93, 56.94%, 28.24%); }
+            padding: calc(var(--header-height, 110px) + 28px) 0 32px; }
+  .cw .cw-top h1 { font-size: clamp(34px, 4vw, 48px); color: #fff; }
+  .cw-top p { margin: 10px 0 0; font-size: clamp(18px, 1.5vw, 21px); opacity: 0.92; }
+  .cw-feature { padding: 44px 0 52px; }
+  .cw-tag { display: inline-block; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase;
+            font-weight: 700; padding: 3px 10px; border-radius: 3px; vertical-align: middle;
+            background: hsl(215.29, 26.15%, 86%); color: hsl(212.93, 56.94%, 28.24%); }
   .cw-tag--now { background: hsl(214.53, 54.64%, 38.04%); color: #fff; }
-  .cw-clinic { display: grid; grid-template-columns: 190px 1fr; gap: 1.75rem; align-items: start;
-               border: 1px solid hsl(215.29, 26.15%, 85%); border-radius: 8px; padding: 1.5rem; }
+  .cw-clinic { display: grid; grid-template-columns: 260px 1fr; gap: 36px; align-items: start;
+               border: 1px solid hsl(215.29, 26.15%, 85%); border-radius: 8px; padding: 30px; }
   .cw-clinic figure { margin: 0; }
   .cw-clinic img { display: block; width: 100%; height: auto; border-radius: 6px; }
-  .cw-clinic figcaption { font-size: 0.82rem; line-height: 1.4; margin-top: 0.5rem; color: #555; }
-  .cw-clinic h2 { font-size: clamp(1.3rem, 2.2vw, 1.6rem); margin: 0.5rem 0 0.6rem; }
-  .cw-stats { display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; margin: 1rem 0 1.1rem; padding: 0; list-style: none; }
-  .cw-stats li { font-size: 0.85rem; line-height: 1.35; max-width: 13em; }
+  .cw-clinic figcaption { font-size: 15px; line-height: 1.4; margin-top: 10px; color: #555; }
+  .cw .cw-clinic h2 { font-size: clamp(26px, 2.8vw, 34px); margin: 12px 0 14px; }
+  .cw-stats { display: flex; flex-wrap: wrap; gap: 16px 40px; margin: 22px 0 26px; padding: 0; list-style: none; }
+  .cw-stats li { font-size: 15px; line-height: 1.4; max-width: 13em; }
   .cw-num { display: block; font-family: var(--heading-font-font-family, "Roboto Slab"), serif;
-            font-size: 1.6rem; line-height: 1.1; color: hsl(212.93, 56.94%, 28.24%); }
-  .cw-btn { display: inline-block; padding: 0.7em 1.5em; background: hsl(214.53, 54.64%, 38.04%); color: #fff;
-            font-weight: 700; text-decoration: none; border-radius: 4px; }
+            font-size: clamp(30px, 3vw, 38px); line-height: 1.1; margin-bottom: 4px; color: hsl(212.93, 56.94%, 28.24%); }
+  .cw-btn { display: inline-block; padding: 14px 28px; background: hsl(214.53, 54.64%, 38.04%); color: #fff;
+            font-size: 18px; font-weight: 700; text-decoration: none; border-radius: 4px; }
   .cw-btn:hover, .cw-btn:focus { opacity: 0.88; }
-  .cw-more { margin-left: 1rem; font-size: 0.95rem; }
-  .cw .cw-sub { font-size: 1.25rem; margin: 2.25rem 0 0.9rem; }
-  .cw-projects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
-  .cw-projects li { border-top: 3px solid hsl(214.53, 54.64%, 38.04%); padding-top: 0.8rem; font-size: 0.95rem; }
-  .cw-projects h3 { font-size: 1.08rem; margin: 0.45rem 0 0.4rem; }
-  .cw-projects p { margin: 0 0 0.4rem; }
+  .cw-more { display: block; margin-top: 16px; font-size: 16px; }
+  .cw-partners { background: hsl(215.29, 26.15%, 93%); padding: 48px 0 56px; }
+  .cw .cw-partners h2 { font-size: clamp(26px, 2.8vw, 34px); margin-bottom: 26px; }
+  .cw-projects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin: 0; padding: 0; list-style: none; }
+  .cw-projects li { border-top: 3px solid hsl(214.53, 54.64%, 38.04%); padding-top: 16px; }
+  .cw .cw-projects h3 { font-size: clamp(20px, 1.8vw, 23px); margin: 12px 0 8px; }
+  .cw-projects p { margin: 0 0 8px; }
   @media (max-width: 767px) {
-    .cw-top { padding-top: calc(var(--header-height, 90px) + 1rem); }
-    .cw-clinic { grid-template-columns: 1fr; gap: 1.1rem; padding: 1.1rem; }
-    .cw-clinic figure { display: grid; grid-template-columns: 96px 1fr; gap: 0.9rem; align-items: center; }
+    .cw-top { padding-top: calc(var(--header-height, 90px) + 16px); }
+    .cw-feature { padding: 28px 0 36px; }
+    .cw-clinic { grid-template-columns: 1fr; gap: 20px; padding: 20px; }
+    .cw-clinic figure { display: grid; grid-template-columns: 110px 1fr; gap: 14px; align-items: center; }
     .cw-clinic figcaption { margin: 0; }
-    .cw-projects { grid-template-columns: 1fr; }
-    .cw-more { display: block; margin: 0.8rem 0 0; }
+    .cw-partners { padding: 36px 0 40px; }
+    .cw-projects { grid-template-columns: 1fr; gap: 26px; }
   }
 </style>
 
@@ -1894,9 +1897,8 @@
     </div>
   </section>
 
-  <section class="cw-main">
+  <section class="cw-feature">
     <div class="cw-inner">
-
       <div class="cw-clinic">
         <figure>
           <img src="../assets/img/mercy-clinic-nurse-practitioner.jpg" width="880" height="1100"
@@ -1916,8 +1918,12 @@
           <span class="cw-more">Giving through a donor-advised fund? <a href="../daf/">Start here</a>.</span>
         </div>
       </div>
+    </div>
+  </section>
 
-      <h2 class="cw-sub">Partnerships</h2>
+  <section class="cw-partners">
+    <div class="cw-inner">
+      <h2>Partnerships</h2>
       <ul class="cw-projects">
         <li>
           <span class="cw-tag">Active</span>
@@ -1931,12 +1937,11 @@
           <p>/bild/ is forming the team and raising funds for the development of targeted areas and buildings in downtown Buford.</p>
         </li>
         <li>
-          <span class="cw-tag">Past</span>
+          <span class="cw-tag">Past &middot; Fiscal agency</span>
           <h3>Morgan Oliver School</h3>
-          <p>In 2023, /bild/ partnered with the founder of the Morgan Oliver School. /bild/ played a timely role, providing the capability to receive funds needed for its launch.</p>
+          <p>In 2021, /bild/ partnered with the founder of the Morgan Oliver School as its fiscal agent, providing the capability to receive the funds needed for its launch.</p>
         </li>
       </ul>
-
     </div>
   </section>
 

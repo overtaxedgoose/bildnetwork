@@ -100,6 +100,10 @@ adds them, and `mirror.py` re-applies it after every refresh:
   `current_work.donate_url`. The widget library needs only the Givebutter
   account ID (`givebutter.account`), which is public; no API key is used and
   none belongs in this repository.
+- **Removed sections**: `remove_sections` in `tools/site.json` lists
+  Squarespace page sections (by `data-section-id`) to cut from the copy. The
+  home page's Partnerships section is removed this way; the partnerships are
+  on the Current Work page instead.
 - **Analytics**: Squarespace's page-view calls (`/api/census/...`) are
   answered in the page so they no longer fail. No analytics are collected;
   add your own snippet if wanted.
