@@ -104,6 +104,9 @@ adds them, and `mirror.py` re-applies it after every refresh:
   Squarespace page sections (by `data-section-id`) to cut from the copy. The
   home page's Partnerships section is removed this way; the partnerships are
   on the Current Work page instead.
+- **Header bar**: the logo is white, so on pages whose top section is
+  white (DAF, the blog, Consulting & Coaching, the not-found page) it could
+  not be seen. Those pages get a blue header bar with white menu text.
 - **Analytics**: Squarespace's page-view calls (`/api/census/...`) are
   answered in the page so they no longer fail. No analytics are collected;
   add your own snippet if wanted.

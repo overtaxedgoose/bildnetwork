@@ -18,7 +18,9 @@ It does these things, all driven by tools/site.json:
      buttons use "current_work.donate_url" when that is set.
   5. Removes the Squarespace page sections listed in "remove_sections"
      (by data-section-id), for content that now lives on another page.
-  6. Silences Squarespace's analytics calls (/api/census/...), which have
+  6. Gives pages whose header sits on a white section a blue header bar:
+     the logo is white, so on those pages it could not be seen.
+  7. Silences Squarespace's analytics calls (/api/census/...), which have
      no server to answer them here.
 
 Safe to run repeatedly, and mirror.py runs it automatically after
@@ -106,6 +108,26 @@ def deactivate(item):
     return re.sub(r'\s*aria-current="page"', "", item)
 
 
+HEADER_TAG_RE = re.compile(r'<header\b[^>]*\bid="header"[^>]*>')
+HEADER_BAR = ('<style data-site-extras="header">#header{background-color:'
+              'hsl(212.93,56.94%,28.24%) !important}</style>')
+
+
+def fix_light_header(text):
+    """Switch a white-themed (or unthemed) header to the dark theme on a blue bar."""
+    m = HEADER_TAG_RE.search(text)
+    theme = re.search(r'data-section-theme="([^"]*)"', m.group(0)) if m else None
+    if not theme or theme.group(1) not in ("white", ""):
+        return text, 0
+    tag = m.group(0).replace(theme.group(0), 'data-section-theme="black"')
+    if theme.group(1):
+        tag = re.sub(r'(class="\s*)white\b', r"\1black", tag, count=1)
+    else:
+        tag = re.sub(r'(class="\s*)(header\b)', r"\1black \2", tag, count=1)
+    text = text[:m.start()] + tag + text[m.end():]
+    return text.replace("</head>", HEADER_BAR + "</head>", 1), 1
+
+
 def remove_sections(text, ids):
     """Cut out each <section data-test="page-section"> whose id is in `ids`."""
     count = 0
@@ -143,7 +165,8 @@ def add_nav(text, rel, label):
         if nxt and re.sub(r"<[^>]+>|\s+", "", text[nxt.start():find_div_end(text, nxt.start())]) \
                 == label.replace(" ", ""):
             continue
-        new = deactivate(item)
+        new = deactivate(item).replace(" header-nav-item--homepage", "").replace(
+            " header-menu-nav-item--homepage", "")
         new = re.sub(r'href="[^"]*"', f'href="{href}"', new, count=1)
         new = re.sub(r'Home(\s*</)', lambda g: label + g.group(1), new, count=1)
         if is_self:
@@ -318,6 +341,7 @@ def run(site_dir):
         if 'data-site-extras="census"' not in new:
             new = HEAD_RE.sub(lambda m: m.group(0) + CENSUS_STUB, new, count=1)
         new, cut = remove_sections(new, cfg.get("remove_sections", {}))
+        new, bar = fix_light_header(new)
         links = buttons = 0
         if donate:
             href = donate_href(rel)
@@ -328,7 +352,7 @@ def run(site_dir):
             if rel.split("/")[0] not in built:
                 changed += 1
             print(f"  {rel}: {nav} nav link(s), {rss} RSS link(s), "
-                  f"{links + buttons} donate link(s), {cut} section(s) removed", flush=True)
+                  f"{links + buttons} donate link(s), {cut} section(s) removed, {bar} header(s) fixed", flush=True)
     return changed
 
 
