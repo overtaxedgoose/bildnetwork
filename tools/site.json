@@ -18,5 +18,13 @@
   },
   "remove_sections": {
     "6ada62899a86287b06bf9fe8": "Home page: Partnerships, now on /current-work/"
+  },
+  "heroes": {
+    "daf/index.html": {
+      "title": "Join us!",
+      "subtitle": "Complete the form below to get more information on a DAF, or to get yours started today.",
+      "hide_block": "67c8a220498aacf8787e65ca",
+      "raise_block": "67c8a220e97e0ab9d0ebfdd7"
+    }
   }
 }

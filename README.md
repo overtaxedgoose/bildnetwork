@@ -104,6 +104,10 @@ adds them, and `mirror.py` re-applies it after every refresh:
   Squarespace page sections (by `data-section-id`) to cut from the copy. The
   home page's Partnerships section is removed this way; the partnerships are
   on the Current Work page instead.
+- **Page tops**: Current Work, Donate and DAF open with the same hero as
+  the home page (blueprint grid, centred title, curved lower edge). Pages
+  made from `tools/*.html` use `<section class="sx-hero">`; a Squarespace
+  page gets one by listing it under `heroes` in `tools/site.json`.
 - **Header bar**: the logo is white, so on pages whose top section is
   white (DAF, the blog, Consulting & Coaching, the not-found page) it could
   not be seen. Those pages get a blue header bar with white menu text.

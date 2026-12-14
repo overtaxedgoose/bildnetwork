@@ -18,9 +18,12 @@ It does these things, all driven by tools/site.json:
      buttons use "current_work.donate_url" when that is set.
   5. Removes the Squarespace page sections listed in "remove_sections"
      (by data-section-id), for content that now lives on another page.
-  6. Gives pages whose header sits on a white section a blue header bar:
+  6. Gives the pages listed under "heroes" a home-style top (blueprint grid,
+     centred title, curved lower edge), and supplies the styling for the
+     same hero on the Current Work and Donate pages.
+  7. Gives the other pages whose header sits on a white section a blue header bar:
      the logo is white, so on those pages it could not be seen.
-  7. Silences Squarespace's analytics calls (/api/census/...), which have
+  8. Silences Squarespace's analytics calls (/api/census/...), which have
      no server to answer them here.
 
 Safe to run repeatedly, and mirror.py runs it automatically after
@@ -108,13 +111,59 @@ def deactivate(item):
     return re.sub(r'\s*aria-current="page"', "", item)
 
 
+GRID_IMAGE = "assets/img/Blue-Grid-Square-d9ac91e9.png"
+# The home-style page top: the home page's blueprint grid behind a centred
+# title, with a curved lower edge. The site header sits on top of it.
+HERO_CSS = (
+    '<style data-site-extras="hero">'
+    '.sx-hero{position:relative;text-align:center;color:#fff;'
+    'background:linear-gradient(rgba(18,44,84,.38),rgba(18,44,84,.38)),var(--sx-grid) center/cover,'
+    'hsl(212.93,56.94%,28.24%);'
+    'padding:calc(var(--header-height,110px) + 2.5vw) 6vw calc(4vw + 44px);'
+    'clip-path:ellipse(95% 100% at 50% 0)}'
+    'section.sx-hero.sx-hero h1{font-family:var(--heading-font-font-family,"Roboto Slab"),serif;color:#fff;margin:0;'
+    'font-size:clamp(38px,5.2vw,76px);line-height:1.15;font-weight:400}'
+    'section.sx-hero.sx-hero p{font-family:var(--body-font-font-family,"Roboto"),sans-serif;color:#fff;'
+    'margin:16px auto 0;max-width:34em;font-size:clamp(18px,1.6vw,23px);line-height:1.5}'
+    '@media(max-width:767px){.sx-hero{padding:calc(var(--header-height,90px) + 6vw) 6vw calc(8vw + 28px);'
+    'clip-path:ellipse(130% 100% at 50% 0)}}'
+    '</style>'
+)
+MAIN_TAG_RE = re.compile(r"<main\b[^>]*>")
+
+
+def add_hero(text, rel, hero):
+    """Put a home-style hero at the top of a Squarespace page (config "heroes")."""
+    if 'class="sx-hero"' in text:
+        return text, 0
+    m = MAIN_TAG_RE.search(text)
+    if not m:
+        return text, 0
+    sub = f"<p>{html.escape(hero['subtitle'])}</p>" if hero.get("subtitle") else ""
+    block = (f'<section class="sx-hero" data-section-theme="black" '
+             f'style="--sx-grid:url({root_prefix(rel)}{GRID_IMAGE})">'
+             f"<h1>{html.escape(hero['title'])}</h1>{sub}</section>")
+    extra = ""
+    if hero.get("hide_block"):
+        # Hide the page's own heading block, now said by the hero; close the
+        # gap it leaves by starting the next block on the grid's first row;
+        # and drop the space the section left for a header that sat on it.
+        extra = (f'<style data-site-extras="hero-page">.fe-block-{hero["hide_block"]}{{display:none !important}}'
+                 f'.fe-block-{hero["raise_block"]}{{grid-row-start:1 !important}}'
+                 '#page .page-section{padding-top:0 !important}'
+                 '#page .page-section .content-wrapper{padding-top:36px !important}</style>')
+    text = text[:m.end()] + block + text[m.end():]
+    return text.replace(HEADER_BAR, "").replace("</head>", extra + "</head>", 1), 1
+
+
 HEADER_TAG_RE = re.compile(r'<header\b[^>]*\bid="header"[^>]*>')
 HEADER_BAR = ('<style data-site-extras="header">#header{background-color:'
               'hsl(212.93,56.94%,28.24%) !important}</style>')
 
 
 def fix_light_header(text):
-    """Switch a white-themed (or unthemed) header to the dark theme on a blue bar."""
+    """Switch a white-themed (or unthemed) header to the dark theme, on a blue
+    bar unless the page starts with a hero for it to sit on."""
     m = HEADER_TAG_RE.search(text)
     theme = re.search(r'data-section-theme="([^"]*)"', m.group(0)) if m else None
     if not theme or theme.group(1) not in ("white", ""):
@@ -125,6 +174,8 @@ def fix_light_header(text):
     else:
         tag = re.sub(r'(class="\s*)(header\b)', r"\1black \2", tag, count=1)
     text = text[:m.start()] + tag + text[m.end():]
+    if 'class="sx-hero"' in text:
+        return text, 1
     return text.replace("</head>", HEADER_BAR + "</head>", 1), 1
 
 
@@ -210,6 +261,8 @@ def build_page(site_dir, page_dir, cfg, nav_label, subs):
     # Givebutter's widget library, only on pages that use one of its tags.
     if "<givebutter-" in body and subs.get("ACCOUNT"):
         head = head.replace("</head>", WIDGET_SCRIPT.format(acct=html.escape(subs["ACCOUNT"])) + "</head>", 1)
+    if 'class="sx-hero"' in body:
+        head = head.replace("</head>", HERO_CSS + "</head>", 1)
     # The shell page links to itself as "./" and marks itself current.
     head = deactivate(head).replace('href="./"', f'href="../{SHELL_PAGE}/"')
     tail = tail.replace('href="./"', f'href="../{SHELL_PAGE}/"')
@@ -341,7 +394,11 @@ def run(site_dir):
         if 'data-site-extras="census"' not in new:
             new = HEAD_RE.sub(lambda m: m.group(0) + CENSUS_STUB, new, count=1)
         new, cut = remove_sections(new, cfg.get("remove_sections", {}))
+        if rel in cfg.get("heroes", {}):
+            new, _ = add_hero(new, rel, cfg["heroes"][rel])
         new, bar = fix_light_header(new)
+        if 'class="sx-hero"' in new and 'data-site-extras="hero"' not in new:
+            new = new.replace("</head>", HERO_CSS + "</head>", 1)
         links = buttons = 0
         if donate:
             href = donate_href(rel)
