@@ -26,8 +26,9 @@ at runtime.
 | `tools/mirror.py` | Re-captures the site from Squarespace |
 | `tools/embed_forms.py`, `tools/forms.json` | Swap the Squarespace form blocks for Google Forms |
 | `current-work/` | The Current Work page, built from `tools/current-work.html` |
+| `donate/` | The Donate page, built from `tools/donate.html`, with Givebutter's giving form embedded |
 | `thenetwork/feed.xml` | The blog's RSS feed, built from the posts |
-| `tools/site_extras.py`, `tools/site.json` | Build the Current Work page, its nav link, the RSS feed and the donate link |
+| `tools/site_extras.py`, `tools/site.json` | Build the Current Work and Donate pages, the nav link, the RSS feed and the donate links |
 
 All links and asset references are relative, so the site works from the
 root of a domain, from a sub-path such as `username.github.io/bildnetwork/`,
@@ -79,7 +80,7 @@ the form's length, and run:
 python -I -P tools/embed_forms.py .
 ```
 
-## Current Work page, RSS and donate link
+## Current Work page, Donate page and RSS
 
 These parts of the site do not exist on Squarespace. `tools/site_extras.py`
 adds them, and `mirror.py` re-applies it after every refresh:
@@ -90,17 +91,20 @@ adds them, and `mirror.py` re-applies it after every refresh:
   nav label, page title and description are in `tools/site.json`.
 - **RSS**: `thenetwork/feed.xml` is written from the blog posts, and the RSS
   links on the blog pages point at it.
-- **Donate**: set `donate_url` in `tools/site.json` to send every Donate link
-  and button to that address. While it is empty they still go to the
-  Squarespace checkout. Donations are moving to Givebutter. The
-  Current Work page already gives to the clinic's Givebutter campaign
-  ("Kenya Medical Clinic"), set as `current_work.donate_url`; the general
-  Donate links wait for a general Givebutter campaign.
+- **Donate** (`/donate/`): donations go through Givebutter. The page body is
+  `tools/donate.html`, which embeds the giving form for the general campaign
+  (<https://givebutter.com/bild>, campaign code `BR6JTG`). `donate_url` in
+  `tools/site.json` is `/donate/`, so every Donate link and the DAF page's
+  button go to that page. The Current Work page's buttons go to the clinic's
+  own campaign ("Kenya Medical Clinic", code `CWKQK5`), set as
+  `current_work.donate_url`. The widget library needs only the Givebutter
+  account ID (`givebutter.account`), which is public; no API key is used and
+  none belongs in this repository.
 - **Analytics**: Squarespace's page-view calls (`/api/census/...`) are
   answered in the page so they no longer fail. No analytics are collected;
   add your own snippet if wanted.
 
-After editing `tools/current-work.html` or `tools/site.json`, run:
+After editing `tools/current-work.html`, `tools/donate.html` or `tools/site.json`, run:
 
 ```bash
 python -I -P tools/site_extras.py .
@@ -170,10 +174,8 @@ records, and recreate the web redirect there.
 
 ## What still depends on Squarespace
 
-- **Donate** links go to the Squarespace checkout at
-  `salmon-blenny-h4hy.squarespace.com` and only work while that Squarespace
-  site exists, until `donate_url` is set in `tools/site.json`. The DAF page's
-  "Donate Today" button is a Squarespace donation block and is switched to a
-  plain link at the same time.
+- **`www.bildnetwork.org`** (see Domain and DNS above).
 - **Cart, search and account** pages (`/cart`, `/search`, `/account`) are not
   included; the site does not use them.
+
+Donations, forms, RSS and analytics no longer touch Squarespace.

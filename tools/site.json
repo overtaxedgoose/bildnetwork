@@ -1,9 +1,19 @@
 {
-  "donate_url": "",
+  "donate_url": "/donate/",
+  "givebutter": {
+    "account": "RGxXOVChwDNJ7Okk"
+  },
+  "donate_page": {
+    "title": "Donate",
+    "description": "Give to /bild/, a 501(c)3 that mobilizes people and resources to build, develop and sustain communities.",
+    "campaign": "BR6JTG",
+    "url": "https://givebutter.com/bild"
+  },
   "current_work": {
     "nav_label": "Current Work",
     "title": "Current Work",
     "donate_url": "https://givebutter.com/support-local-community-programs-and-services-cwkqk5",
+    "campaign": "CWKQK5",
     "description": "/bild/ is raising $50,000 to found a medical clinic in Bungoma County, Kenya, to make labor and delivery safer for mothers and infants."
   }
 }

@@ -5,14 +5,15 @@ site_extras.py - the parts of the site that do not come from Squarespace.
 Usage:
     python -I -P tools/site_extras.py <site-dir>
 
-It does five things, all driven by tools/site.json:
+It does these things, all driven by tools/site.json:
 
   1. Builds /current-work/ from tools/current-work.html, wrapped in the
      header and footer of an existing page.
   2. Adds a "Current Work" link after "Home" in every page's navigation.
   3. Writes thenetwork/feed.xml from the blog posts and points the RSS links
      at it instead of at Squarespace's ?format=rss feed.
-  4. If "donate_url" is set, points every Donate link and button at it
+  4. Builds /donate/ from tools/donate.html, with Givebutter's giving form
+     embedded, and points every Donate link and button at "donate_url"
      instead of at the Squarespace checkout. The Current Work page's own
      buttons use "current_work.donate_url" when that is set.
   5. Silences Squarespace's analytics calls (/api/census/...), which have
@@ -33,6 +34,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SITE_URL = "https://bildnetwork.org"
 SHELL_PAGE = "events"         # page whose header and footer the new page borrows
 PAGE_DIR = "current-work"
+DONATE_DIR = "donate"
+WIDGET_SCRIPT = ('<script async src="https://widgets.givebutter.com/latest.umd.cjs'
+                 '?acct={acct}&amp;p=other"></script>')
 
 SQSP_DONATE_RE = re.compile(r'https://[a-z0-9-]+\.squarespace\.com/checkout/donate\?donatePageId=[0-9a-f]+')
 RSS_HREF_RE = re.compile(r'href="(?:https?://(?:www\.)?bildnetwork\.org)?/thenetwork/?\?format=rss"')
@@ -137,15 +141,16 @@ def add_nav(text, rel, label):
 
 # ----------------------------------------------------------- current work
 
-def build_page(site_dir, cfg, donate_url):
-    """Write current-work/index.html; return True if it changed."""
+def build_page(site_dir, page_dir, cfg, nav_label, subs):
+    """Write <page_dir>/index.html from tools/<page_dir>.html; True if it changed."""
     shell_path = os.path.join(site_dir, SHELL_PAGE, "index.html")
-    body_path = os.path.join(HERE, "current-work.html")
+    body_path = os.path.join(HERE, page_dir + ".html")
     if not (os.path.exists(shell_path) and os.path.exists(body_path)):
         return False
     shell = read(shell_path)
     body = re.sub(r"^\s*<!--.*?-->\s*", "", read(body_path), flags=re.S)
-    body = body.replace("{{DONATE_URL}}", html.escape(donate_url)).replace("{{ROOT}}", "../")
+    for key, value in dict(subs, ROOT="../").items():
+        body = body.replace("{{" + key + "}}", html.escape(value))
 
     start = shell.index(">", shell.index("<main")) + 1
     end = shell.index("</main>")
@@ -154,22 +159,32 @@ def build_page(site_dir, cfg, donate_url):
     title, desc = cfg["title"], html.escape(cfg.get("description", ""), quote=True)
     # The shell's own name and address, in every form the head uses them.
     old = re.search(r"<title>(.*?) &mdash; ", head).group(1)
-    head = head.replace(f"{old} &mdash; ", f"{title} &mdash; ").replace(f"{old} — ", f"{title} — ")
-    head = head.replace(f"{SITE_URL}/{SHELL_PAGE}", f"{SITE_URL}/{PAGE_DIR}")
+    head = head.replace(f"{old} &mdash; ", f"{title} &mdash; ").replace(f"{old} \u2014 ", f"{title} \u2014 ")
+    head = head.replace(f"{SITE_URL}/{SHELL_PAGE}", f"{SITE_URL}/{page_dir}")
     head = re.sub(r'<meta name="description" content="[^"]*"\s*/>',
                   f'<meta name="description" content="{desc}" />'
                   f'<meta property="og:description" content="{desc}"/>', head, count=1)
+    # Givebutter's widget library, only on pages that use one of its tags.
+    if "<givebutter-" in body and subs.get("ACCOUNT"):
+        head = head.replace("</head>", WIDGET_SCRIPT.format(acct=html.escape(subs["ACCOUNT"])) + "</head>", 1)
     # The shell page links to itself as "./" and marks itself current.
     head = deactivate(head).replace('href="./"', f'href="../{SHELL_PAGE}/"')
     tail = tail.replace('href="./"', f'href="../{SHELL_PAGE}/"')
 
     page = (head + '\n<article class="page-regions" id="page-regions">\n'
             + body.strip() + "\n</article>\n" + tail)
-    out = os.path.join(site_dir, PAGE_DIR, "index.html")
-    if os.path.exists(out) and strip_nav(read(out), cfg["nav_label"]) == strip_nav(page, cfg["nav_label"]):
+    out = os.path.join(site_dir, page_dir, "index.html")
+    if os.path.exists(out) and comparable(read(out), nav_label) == comparable(page, nav_label):
         return False
     write(out, page)
+    print(f"  {page_dir}/index.html: built", flush=True)
     return True
+
+
+def comparable(text, label):
+    """A built page reduced to what build_page controls, for change detection:
+    the nav link and the donate links are applied afterwards by run()."""
+    return re.sub(r'href="(?:\.\./)*donate/"', "", SQSP_DONATE_RE.sub("", strip_nav(text, label)))
 
 
 def strip_nav(text, label):
@@ -250,35 +265,46 @@ def run(site_dir):
     with open(os.path.join(HERE, "site.json"), encoding="utf-8") as f:
         cfg = json.load(f)
     donate = cfg.get("donate_url", "").strip()
-    cw = cfg["current_work"]
+    cw, dp = cfg["current_work"], cfg.get("donate_page", {})
+    label = cw["nav_label"]
+    account = cfg.get("givebutter", {}).get("account", "")
+
+    def donate_href(rel):
+        """donate_url as a link from the page at `rel` ("/donate/" is on this site)."""
+        return root_prefix(rel) + donate.lstrip("/") if donate.startswith("/") else donate
 
     # The Current Work page gives to its own campaign when one is set; with
     # nothing set at all it uses the same link as the other pages.
-    fallback = cw.get("donate_url", "").strip() or donate
-    if not fallback:
+    cw_donate = cw.get("donate_url", "").strip() or donate_href(PAGE_DIR + "/index.html")
+    if not cw_donate:
         m = SQSP_DONATE_RE.search(read(os.path.join(site_dir, "index.html")))
-        fallback = m.group(0) if m else "../" + SHELL_PAGE + "/"
-    changed = 1 if build_page(site_dir, cw, fallback) else 0
-    if changed:
-        print(f"  {PAGE_DIR}/index.html: built", flush=True)
+        cw_donate = m.group(0) if m else "../" + SHELL_PAGE + "/"
+    built = [PAGE_DIR] if build_page(site_dir, PAGE_DIR, cw, label, {
+        "DONATE_URL": cw_donate, "CAMPAIGN": cw.get("campaign", ""), "ACCOUNT": account}) else []
+    if dp and build_page(site_dir, DONATE_DIR, dp, label, {
+            "CAMPAIGN": dp.get("campaign", ""), "GIVEBUTTER_URL": dp.get("url", ""),
+            "CLINIC_URL": cw.get("donate_url", ""), "ACCOUNT": account}):
+        built.append(DONATE_DIR)
+    changed = len(built)
 
     posts = build_feed(site_dir)
     print(f"  thenetwork/feed.xml: {posts} post(s)", flush=True)
 
     for full, rel in pages(site_dir):
         text = read(full)
-        new, nav = add_nav(text, rel, cw["nav_label"])
+        new, nav = add_nav(text, rel, label)
         feed_href = f'href="{root_prefix(rel)}thenetwork/feed.xml"'
         new, rss = RSS_HREF_RE.subn(feed_href, new)
         if 'data-site-extras="census"' not in new:
             new = HEAD_RE.sub(lambda m: m.group(0) + CENSUS_STUB, new, count=1)
         links = buttons = 0
         if donate:
-            new, links = SQSP_DONATE_RE.subn(lambda m: html.escape(donate), new)
-            new, buttons = DONATE_BUTTON_RE.subn(lambda m: donate_button(m, donate), new)
+            href = donate_href(rel)
+            new, links = SQSP_DONATE_RE.subn(lambda m: html.escape(href), new)
+            new, buttons = DONATE_BUTTON_RE.subn(lambda m: donate_button(m, href), new)
         if new != text:
             write(full, new)
-            if rel != PAGE_DIR + "/index.html":
+            if rel.split("/")[0] not in built:
                 changed += 1
             print(f"  {rel}: {nav} nav link(s), {rss} RSS link(s), "
                   f"{links + buttons} donate link(s)", flush=True)

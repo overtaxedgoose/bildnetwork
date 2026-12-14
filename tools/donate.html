@@ -1,0 +1,64 @@
+<!--
+  Body of the Donate page (/donate/). tools/site_extras.py wraps it in the
+  site's header and footer and fills in {{CAMPAIGN}} (the Givebutter campaign
+  code), {{GIVEBUTTER_URL}}, {{CLINIC_URL}} and {{ROOT}} from tools/site.json.
+  Edit here, then run:
+      python -I -P tools/site_extras.py .
+-->
+<style>
+  .dn { font-family: var(--body-font-font-family, "Roboto"), sans-serif; color: #1c1c1c; }
+  .dn h1, .dn h2 { font-family: var(--heading-font-font-family, "Roboto Slab"), serif; margin: 0; }
+  .dn-band { padding: 7vw 6vw; }
+  .dn-band--dark { background: hsl(212.93, 56.94%, 28.24%); color: #fff;
+                   padding-top: calc(var(--header-height, 110px) + 5vw); }
+  .dn-band--tint { background: hsl(215.29, 26.15%, 93%); }
+  .dn-inner { max-width: 1040px; margin: 0 auto; }
+  .dn-eyebrow { font-size: 0.85rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.8; margin: 0 0 1.2rem; }
+  .dn-band--dark h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: 1.12; color: #fff; }
+  .dn-lede { font-size: clamp(1.1rem, 1.6vw, 1.35rem); line-height: 1.6; max-width: 38em; margin: 1.6rem 0 0; }
+  .dn-form { max-width: 520px; margin: 0 auto; min-height: 420px; }
+  .dn-alt { text-align: center; font-size: 0.95rem; margin: 1.5rem 0 0; }
+  .dn-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; }
+  .dn h2 { font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1.2; margin-bottom: 0.8rem; }
+  .dn-cols p { font-size: 1.1rem; line-height: 1.7; margin: 0 0 1rem; }
+  .dn a { color: hsl(214.53, 54.64%, 38.04%); }
+  @media (max-width: 767px) {
+    .dn-band { padding: 12vw 6vw; }
+    .dn-band--dark { padding-top: calc(var(--header-height, 90px) + 10vw); }
+    .dn-cols { grid-template-columns: 1fr; gap: 2rem; }
+  }
+</style>
+
+<div class="dn">
+
+  <section class="dn-band dn-band--dark" data-section-theme="black">
+    <div class="dn-inner">
+      <p class="dn-eyebrow">Donate</p>
+      <h1>Give to /bild/</h1>
+      <p class="dn-lede">We exist to mobilize people and resources that build, develop, and sustain communities. /bild/ is a 501(c)3.</p>
+    </div>
+  </section>
+
+  <section class="dn-band">
+    <div class="dn-inner">
+      <div class="dn-form">
+        <givebutter-giving-form campaign="{{CAMPAIGN}}"></givebutter-giving-form>
+      </div>
+      <p class="dn-alt">Trouble seeing the form? <a href="{{GIVEBUTTER_URL}}" target="_blank" rel="noopener">Give on our Givebutter page</a>.</p>
+    </div>
+  </section>
+
+  <section class="dn-band dn-band--tint">
+    <div class="dn-inner dn-cols">
+      <div>
+        <h2>Give to the Kenya clinic</h2>
+        <p>We are raising $50,000 to found a medical clinic in Bungoma County, Kenya. <a href="{{ROOT}}current-work/">Read about the clinic</a> or <a href="{{CLINIC_URL}}">give to it directly</a>.</p>
+      </div>
+      <div>
+        <h2>Give through a DAF</h2>
+        <p>Giving through a donor-advised fund? <a href="{{ROOT}}daf/">Start with our DAF page</a>.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
